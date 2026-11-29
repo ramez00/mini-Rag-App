@@ -22,8 +22,6 @@ services:
       - pgvector_data:/var/lib/postgresql/data
     environment:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-    env_file:
-      - ./env/.env.postgres
     networks:
       - z3abola
     restart: always
