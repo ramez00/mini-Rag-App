@@ -2,6 +2,7 @@ from .minirag_base import SQLAlchecmyBase
 from sqlalchemy import Column , Integer , DateTime , func ,String, ForeignKey, Index
 from sqlalchamy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
+from pydantic import BaseModel
 
 class DataChunk(SQLAlchecmyBase):
 
@@ -23,3 +24,11 @@ class DataChunk(SQLAlchecmyBase):
     project = relationship("Project", back_populates="chunks")
     asset = relationship("Asset", back_populates="chunks")
 
+    __table_args__ = (
+        Index("ix_chunk_project_id",chunk_project_id),
+        Index("ix_chunk_asset_id",chunk_asset_id)
+    )
+
+class RetrievedDocument(BaseModel):
+     text:str
+     score: float
