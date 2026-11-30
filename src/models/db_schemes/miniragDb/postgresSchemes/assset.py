@@ -15,6 +15,9 @@ class Asset(SQLAlchecmyBase):
     asset_size = Column(Integer , nullable = False)
     asset_config = Column(JSONB, nullable = True)
 
+    created_at = Column(DateTime(timezone=True),server_default=func.now(),nullable=False)
+    updated_at = Column(DateTime(timezone=True),onupdate=func.now(),nullable=True)
+    
     # Relation 
     asset_project_id = Column(Integer , ForeignKey("projects.project_id"),nullable = False)
 
