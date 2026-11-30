@@ -1,5 +1,5 @@
 from .minirag_base import SQLAlchecmyBase
-from sqlalchemy import Column , Integer , DateTime , func , String , ForeignKey
+from sqlalchemy import Column , Integer , DateTime , func , String , ForeignKey, Index
 from sqlalchamy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 
@@ -20,5 +20,10 @@ class Asset(SQLAlchecmyBase):
 
     project = relationship("Project", back_populates="assets")
 
-    
+    # create Indexes 
+
+    __table_args__ = (
+        Index("ix_asset_project_id",asset_project_id),
+        Index("ix_asset_type",asset_type)
+    )
 
