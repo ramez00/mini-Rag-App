@@ -1,6 +1,6 @@
 from .minirag_base import SQLAlchecmyBase
 from sqlalchemy import Column , Integer , DateTime , func ,String, ForeignKey, Index
-from sqlalchamy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from pydantic import BaseModel
 
