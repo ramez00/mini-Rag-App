@@ -4,7 +4,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 
 
-class Asset(SQLAlchecmyBase):
+class Assets(SQLAlchecmyBase):
 
     __tablename__ = "assets"
 
