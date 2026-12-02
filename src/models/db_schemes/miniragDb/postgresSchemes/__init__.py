@@ -1,4 +1,4 @@
 from .minirag_base import SQLAlchecmyBase
-from .assset import Asset
+from .assset import Assets
 from .project import Project
-from .datachunk import DataChunk, RetrievedDocument
+from .data_chunk import data_chunk, RetrievedDocument
