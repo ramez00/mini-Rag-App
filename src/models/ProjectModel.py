@@ -5,29 +5,15 @@ from .enums.DataBaseEnum import DataBaseEnum
 
 class ProjectModel(BaseDataModel):
 
-    def __init__(self,mongodb_client:object):
-        super().__init__(mongodb_client=mongodb_client)
-        self.mongodb_client = mongodb_client 
-        self.collection = self.mongodb_client[DataBaseEnum.COLLECTION_PROJECT_NAME.value]
-
+    def __init__(self,db_client:object):
+        super().__init__(db_client=db_client)
+        self.db_client = db_client
+        
     # static function to call instractor and call async function to create indexes
     @classmethod
-    async def create_instance(cls,mongodb_client:object):
-        instance = cls(mongodb_client)
-        await instance.init_collection()
+    async def create_instance(cls,db_client:object):
+        instance = cls(db_client)
         return instance
-
-    async def init_collection(self):
-        all_collections = await self.mongodb_client.list_collection_names()
-        if DataBaseEnum.COLLECTION_PROJECT_NAME.value not in all_collections:
-            self.collection = self.mongodb_client[DataBaseEnum.COLLECTION_PROJECT_NAME.value]
-            indexes = Project.get_indexes()
-            for index in indexes:
-                await self.collection.create_index(
-                    index["key"],
-                    name=index["name"],
-                    unique =index["unique"]
-                )
 
     async def create_project(self,project:Project):
 
