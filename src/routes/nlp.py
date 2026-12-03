@@ -16,7 +16,7 @@ nlp_router = APIRouter(
 )
 
 @nlp_router.post("/index/push/{project_id}")
-async def index_project(request : Request , project_id :str,push_request: PushRequest):
+async def index_project(request : Request , project_id :int,push_request: PushRequest):
 
     project_model = await ProjectModel.create_instance(mongodb_client=request.app.mongodb_client)
 
