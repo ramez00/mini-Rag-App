@@ -1,6 +1,8 @@
 from .BaseDataModel import BaseDataModel
 from .db_schemes import Project
 from .enums.DataBaseEnum import DataBaseEnum
+from sqlalchemy.future import select
+from sqlalchemy import func
 
 
 class ProjectModel(BaseDataModel):
@@ -16,48 +18,40 @@ class ProjectModel(BaseDataModel):
         return instance
 
     async def create_project(self,project:Project):
+        async with self.db_client() as session:
+            async with session.begin():
+                session.add(project)
 
-        result = await self.collection.insert_one(project.dict(by_alias=True, exclude_unset=True))
-        project.id = result.inserted_id
-        return project
-
-    async def get_project_or_create_one(self,project_id:str):
-
-        record = await self.collection.find_one({
-            "project_id": project_id
-        })
-
-        if record is None:
-            # create new Project by using Data Model 
-            project = Project(project_id=project_id)
-            project = await self.create_project(project=project)
-
+            await session.commit()
+            await session.refresh(project)
             return project
 
-        return Project(**record)
+    async def get_project_or_create_one(self,project_id:str):
+        async with self.db_client() as session:
+            async with session.begin():
+                query = select(Project).where(Project.id == int(project_id))
+                project = query.scalar_one_or_none()
+                if project is None:
+                    # create new Project by using Data Model 
+                    project = Project(id=project_id)
+                    project = await self.create_project(project=project)                  
+                return project
+
 
     async def get_all_projects(self,page:int=1,page_size:int=10):
-        # count docs
-        total_documents = await self.collection.count_documents({})
-        total_pages = total_documents // page_size
+        async with self.db_client() as session:
+            async with session.begin():
+                total_count = await session.execute(
+                    select(func.count(Project.id)
+                )).scalar_one() # scalar_one to excute 
 
-        if total_documents % page_size > 0 :
-            total_pages += 1
+                total_pages = total_count // page_size
 
-        cursor = self.collection.find().skip( (page - 1) * page_size ).limit(page_size)
-        # u can add => documents = list(cursor) but with huge data will destroy Memory 
-        projects = []
-        async for document in cursor:
-            projects.append(Project(**document))
+                if total_count % page_size > 0:
+                    total_pages += 1
 
-        return projects , total_pages
-
-
-
-
-
-
-
-
-
-    
+                query = select(Project).offset((page - 1) * page_size).limit(page_size)
+                result = await session.execute(query)
+                projects = result.scalars().all()
+                return projects , total_pages
+            
