@@ -22,6 +22,7 @@ class Assets(SQLAlchecmyBase):
     asset_project_id = Column(Integer , ForeignKey("projects.project_id"),nullable = False)
 
     project = relationship("Project", back_populates="assets")
+    chunks = relationship("Chunk", back_populates="assets")
 
     # create Indexes 
 
