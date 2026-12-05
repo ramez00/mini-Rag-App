@@ -1,1 +1,1 @@
-from miniragDb.postgresSchemes import Project, data_chunk, RetrievedDocument, Assets
+from models.db_schemes.miniragDb.postgresSchemes import Project, data_chunk, RetrievedDocument, Assets
