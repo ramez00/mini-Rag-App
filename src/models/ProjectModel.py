@@ -29,7 +29,9 @@ class ProjectModel(BaseDataModel):
     async def get_project_or_create_one(self,project_id:str):
         async with self.db_client() as session:
             async with session.begin():
-                query = select(Project).where(Project.id == int(project_id))
+                query = await session.execute(
+                    select(Project).where(Project.id == int(project_id))
+                )
                 project = query.scalar_one_or_none()
                 if project is None:
                     # create new Project by using Data Model 
