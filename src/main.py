@@ -6,6 +6,7 @@ from stores.vectorDb.VectorDBProviderFactory import VectorDBProviderFactory
 from stores.llm.templates.template_parser import TemplateParser
 from sqlalchemy.ext.asyncio import create_async_engine , AsyncSession
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.engine import URL
 
 app = FastAPI()
 
@@ -13,8 +14,14 @@ app = FastAPI()
 async def startup_span():
     settings = get_settings()
 
-    postgres_conn = f"postgresql+asyncpg://{settings.POSTGRES_USERNAME}:{settings.POSTGRES_PASSWORD}@{settings.POSTGRES_HOST}:{settings.POSTGRES_PORT}/{settings.POSTGRES_MAIN_DATABASE}"
-
+    postgres_conn = URL.create(
+            drivername="postgresql+asyncpg",
+            username=settings.POSTGRES_USERNAME,
+            password=settings.POSTGRES_PASSWORD,      # "mini-rag@123" is handled safely
+            host=settings.POSTGRES_HOST,
+            port=settings.POSTGRES_PORT,
+            database=settings.POSTGRES_MAIN_DATABASE,
+        )
     app.db_engine = create_async_engine(postgres_conn)
 
     app.db_client = sessionmaker(

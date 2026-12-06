@@ -18,7 +18,7 @@ class data_chunk(SQLAlchecmyBase):
     updated_at = Column(DateTime(timezone=True),onupdate=func.now(),nullable=True)
     
 
-    chunk_project_id = Column(Integer , ForeignKey("projects.project_id"),nullable=False)
+    chunk_project_id = Column(Integer , ForeignKey("projects.id"),nullable=False)
     chunk_asset_id = Column(Integer, ForeignKey("assets.asset_id"),nullable=False)
 
     project = relationship("Project", back_populates="chunks")

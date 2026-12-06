@@ -18,11 +18,11 @@ class NlpController(BaseController):
         return f"collection_{project_id}".strip()
 
     def reset_vector_db_collection(self, project: Project):
-        collection_name = self.create_collection_name(project.project_id)
+        collection_name = self.create_collection_name(project.id)
         return self.vectordb_client.delete_collection(collection_name)
 
     def get_vector_db_collection_info(self, project: Project):
-        collection_name = self.create_collection_name(project.project_id)
+        collection_name = self.create_collection_name(project.id)
         collection_info =  self.vectordb_client.get_collection_info(collection_name)
 
         return json.loads(
@@ -31,7 +31,7 @@ class NlpController(BaseController):
 
     def index_into_vector_db(self, project: Project , chunks: List[data_chunk],chunks_ids : List[int],do_reset:bool=False):
         
-        collection_name = self.create_collection_name(project.project_id)
+        collection_name = self.create_collection_name(project.id)
 
         texts = [ c.chunk_text for c in chunks ]
         metadata = [ c.chunk_metadata for c in  chunks]
@@ -61,7 +61,7 @@ class NlpController(BaseController):
 
     def search_vector_db_collection(self,project:Project , text:str ,limit: int = 10):
         
-        collection_name = self.create_collection_name(project.project_id)
+        collection_name = self.create_collection_name(project.id)
 
         vector = self.embedding_client.embed_text(text=text,document_type = DocumentTypeEnum.QUERY.value)
 

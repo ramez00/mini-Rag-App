@@ -4,7 +4,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 
 
-class Assets(SQLAlchecmyBase):
+class Asset(SQLAlchecmyBase):
 
     __tablename__ = "assets"
 
@@ -19,10 +19,10 @@ class Assets(SQLAlchecmyBase):
     updated_at = Column(DateTime(timezone=True),onupdate=func.now(),nullable=True)
     
     # Relation 
-    asset_project_id = Column(Integer , ForeignKey("projects.project_id"),nullable = False)
+    asset_project_id = Column(Integer , ForeignKey("projects.id"),nullable = False)
 
     project = relationship("Project", back_populates="assets")
-    chunks = relationship("Chunk", back_populates="assets")
+    chunks = relationship("data_chunk", back_populates="asset")
 
     # create Indexes 
 

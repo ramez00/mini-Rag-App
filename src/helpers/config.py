@@ -9,8 +9,8 @@ class Settings(BaseSettings):
     FILE_MAX_SIZE: int
     UPLOAD_DIRECTORY: str
     FILE_DEFAULT_CHUNK_SIZE: int
-    MONGO_URI: str
-    MONGO_DB_NAME: str
+    # MONGO_URI: str
+    # MONGO_DB_NAME: str
 
     POSTGRES_USERNAME: str
     POSTGRES_PASSWORD: str

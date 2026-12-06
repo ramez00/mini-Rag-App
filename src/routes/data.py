@@ -10,7 +10,7 @@ from .schemes.data import ProcessRequest
 from models.ProjectModel import ProjectModel
 from models.ChunkModel import ChunkModel
 from models.AssetModel import AssetModel
-from models.db_schemes import data_chunk , Assets
+from models.db_schemes import data_chunk , Asset
 from models.enums.AssetTypeEnum import AssetTypeEnum
 
 logger = logging.getLogger("uvicorn.error")
@@ -24,7 +24,7 @@ data_router = APIRouter(
 async def upload_data(request:Request,project_id: int, file: UploadFile,
                       app_settings: Settings = Depends(get_settings)):
 
-    project_model = await ProjectModel.create_instance(mongodb_client=request.app.mongodb_client)
+    project_model = await ProjectModel.create_instance(db_client=request.app.db_client)
 
     project = await project_model.get_project_or_create_one(project_id=project_id)
 
@@ -57,10 +57,10 @@ async def upload_data(request:Request,project_id: int, file: UploadFile,
     # Store the assets into the database 
 
     asset_model = await AssetModel.create_instance(
-        mongodb_client=request.app.mongodb_client
+        db_client=request.app.db_client
     )
 
-    asset_resource = Assets(
+    asset_resource = Asset(
         asset_project_id = project.id,
         asset_type = AssetTypeEnum.FILE.value,
         asset_name = file_id,
@@ -75,7 +75,7 @@ async def upload_data(request:Request,project_id: int, file: UploadFile,
         "signal": ResponseConstants.FILE_UPLOAD_SUCCESS.value,
         "file_id": file_id,
         "project_id":str(project.id),
-        "asset_record": str(asset_record.id)
+        "asset_record": str(asset_record.asset_id)
     }
 
 @data_router.post("/process/{project_id}")
@@ -85,7 +85,7 @@ async def process_endpoint(request:Request, project_id: int, process_request: Pr
 
      # Fetch the project once, before anything uses it
     project_model = await ProjectModel.create_instance(
-        mongodb_client=request.app.mongodb_client
+        db_client=request.app.db_client
     )
 
     project = await project_model.get_project_or_create_one(
@@ -93,7 +93,7 @@ async def process_endpoint(request:Request, project_id: int, process_request: Pr
     )
 
     asset_model = await AssetModel.create_instance(
-        mongodb_client=request.app.mongodb_client
+        db_client=request.app.db_client
     )
 
     if process_request.file_id is not None:
@@ -115,7 +115,7 @@ async def process_endpoint(request:Request, project_id: int, process_request: Pr
         )
 
         project_files_ids = {
-            record.id : record.asset_name
+            record.asset_id : record.asset_name
             for record in project_files
         }
 
@@ -126,7 +126,7 @@ async def process_endpoint(request:Request, project_id: int, process_request: Pr
             )      
 
     chunk_model = await ChunkModel.create_instance(
-                mongodb_client=request.app.mongodb_client
+                db_client=request.app.db_client
             )
     
     
@@ -150,7 +150,7 @@ async def process_endpoint(request:Request, project_id: int, process_request: Pr
         chunk_size = process_request.chunk_size
         chunk_overlap = process_request.overlap_size
 
-        project_model = await ProjectModel.create_instance(mongodb_client=request.app.mongodb_client)
+        project_model = await ProjectModel.create_instance(db_client=request.app.db_client)
             
         project = await project_model.get_project_or_create_one(project_id=project_id)
 

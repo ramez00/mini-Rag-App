@@ -11,6 +11,6 @@ class Project(SQLAlchecmyBase):
     created_at = Column(DateTime(timezone=True),server_default=func.now(),nullable=False)
     updated_at = Column(DateTime(timezone=True),onupdate=func.now(),nullable=True)
 
-    chunks = relationship("Chunk", back_populates="project")
+    chunks = relationship("data_chunk", back_populates="project")
     assets = relationship("Asset", back_populates="project")
     
