@@ -16,6 +16,7 @@ class PgVectorProvider(VectorDBInterface):
 
         self.pgvector_table_prefix = PgVectorTableSchemaEnums._PREFIX.value
         self.logger = logging.getLogger("uvicorn")
+        self.default_index_name = lambda collection_name: f"{collection_name}_vector_idx"
 
     async def connect(self):
         async with self.db_client.connect() as session:
