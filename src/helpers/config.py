@@ -38,7 +38,8 @@ class Settings(BaseSettings):
     VECTOR_DB_BACKEND : str
     VECTOR_DB_PATH : str
     VECTOR_DB_DISTANCE_METHOD: str = None
-    
+    VECTOR_DB_PGVECTOR_INDEX_THREADHOLD: int = None
+
     DEFAULT_LANG : str
     PRIMARY_LANG : str
     class Config:
