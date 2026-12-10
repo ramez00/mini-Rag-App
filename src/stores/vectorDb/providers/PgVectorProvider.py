@@ -8,11 +8,12 @@ import json
 
 class PgVectorProvider(VectorDBInterface):
     def __init__(self, db_client: str, default_vector_size: int = 786,
-                  distance_method: str = None):
+                  distance_method: str = None,index_threshold: int = 100):
         
         self.db_client = db_client
         self.default_vector_size = default_vector_size
         self.distance_method = distance_method
+        self.index_threshold = index_threshold
 
         self.pgvector_table_prefix = PgVectorTableSchemaEnums._PREFIX.value
         self.logger = logging.getLogger("uvicorn")
@@ -123,6 +124,61 @@ class PgVectorProvider(VectorDBInterface):
                 await session.execute(create_tbl)
                 await session.commit()
         return True
+
+    async def is_index_existed(self, collection_name:str):
+        index_name = self.default_index_name(collection_name)
+
+        index_exists = None
+        async with self.db_client.connect() as session:
+            async with session.begin():
+                list_idx = sql_text(f"SELECT indexname FROM pg_indexes WHERE tablename = :collection_name AND indexname = :index_name")
+                result = await session.execute(list_idx, {"collection_name": collection_name, "index_name": index_name})
+                index_exists = result.scalar_one_or_none()
+        return bool(index_exists)
+
+    async def create_index(self, collection_name:str,
+                            index_type:str = PgVectorIndexTypeEnums.HNSW.value):
+
+        is_index_existed = await self.is_index_existed(collection_name)
+        if is_index_existed:
+            self.logger.info(f"Index for collection '{collection_name}' already exists. Skipping index creation.")
+            return False
+
+        async with self.db_client.connect() as session:
+            async with session.begin():
+                count_query = sql_text(f"SELECT COUNT(*) FROM {collection_name}")
+                result = await session.execute(count_query)
+                row_count = result.scalar_one()
+
+                if row_count < self.index_threshold:
+                    self.logger.info(f"Collection '{collection_name}' has {row_count} rows, which is below the index threshold of {self.index_threshold}. Skipping index creation.")
+                    return False
+
+                index_name = self.default_index_name(collection_name)
+                create_idx = sql_text(f"""
+                    CREATE INDEX {index_name} ON {collection_name}
+                    USING {index_type} ({PgVectorTableSchemaEnums.VECTOR.value} {self.distance_method})
+                """)
+                await session.execute(create_idx)
+                await session.commit()
+
+    async def reset_vector_index(self, collection_name:str,
+                            index_type:str = PgVectorIndexTypeEnums.HNSW.value):
+
+        is_index_existed = await self.is_index_existed(collection_name)
+        if not is_index_existed:
+            self.logger.info(f"Index for collection '{collection_name}' does not exist. Skipping index deletion.")
+            return False
+        
+        index_name = self.default_index_name(collection_name)
+
+        async with self.db_client.connect() as session:
+            async with session.begin():
+                drop_idx = sql_text(f"DROP INDEX IF EXISTS {index_name}")
+                await session.execute(drop_idx)
+                await session.commit()
+
+        return await self.create_index(collection_name, index_type=index_type)
     
     async def insert_one(self, collection_name: str, text: str, vector: list,
                           metadata: dict = None, record_id: str = None):
