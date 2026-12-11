@@ -6,10 +6,11 @@ from models.db_schemes import RetrievedDocument
 
 class QdrantDB(VectorDBInterface):
 
-    def __init__(self,db_path: str, distance_method:str):
+    def __init__(self, db_client: str, default_vector_size: int = 786,
+                  distance_method: str = None,index_threshold: int = 100):
 
         self.client = None
-        self.db_path = db_path
+        self.db_client = db_client
         self.distance_method = None
 
         if distance_method == DistanceMethodEnums.COSINE.value:
@@ -17,33 +18,34 @@ class QdrantDB(VectorDBInterface):
         elif distance_method ==  DistanceMethodEnums.DOT.value:
             self.distance_method = models.Distance.DOT    
 
-        self.logger = logging.getLogger(__name__)
+        self.logger = logging.getLogger("uvicorn")
 
-    def connect(self):
-        self.client = QdrantClient(path = self.db_path)
+    async def connect(self):
+        self.client = QdrantClient(path = self.db_client)
 
-    def disconnect(self):
+    async def disconnect(self):
         self.client = None
 
-    def is_collection_existed(self, collection_name):
+    async def is_collection_existed(self, collection_name:str):
         return self.client.collection_exists(collection_name = collection_name)
 
-    def list_all_collection(self):
+    async def list_all_collection(self):
         return self.client.get_collections()
 
-    def get_collection_info(self, collection_name):
+    async def get_collection_info(self, collection_name:str):
         return self.client.get_collection(collection_name = collection_name)
 
-    def delete_collection(self, collection_name):
-        if self.is_collection_existed(collection_name):
-            self.client.delete_collection(collection_name = collection_name)
+    async def delete_collection(self, collection_name:str):
+        if await self.is_collection_existed(collection_name):
+            await self.client.delete_collection(collection_name = collection_name)
 
-    def create_collection(self, collection_name, embedding_size, do_reset = False):
+    async def create_collection(self, collection_name:str, embedding_size:int, do_reset: bool = False):
         if do_reset:
-            _ = self.delete_collection(collection_name=collection_name)
+            _ = await self.delete_collection(collection_name=collection_name)
 
-        if not self.is_collection_existed(collection_name):
-            _ = self.client.create_collection(
+        if not await self.is_collection_existed(collection_name):
+            self.logger.info(f"Creating new collection: {collection_name} with embedding size: {embedding_size}")
+            _ = await self.client.create_collection(
                 collection_name=collection_name,
                 vectors_config=models.VectorParams(
                     size=embedding_size,
@@ -54,14 +56,14 @@ class QdrantDB(VectorDBInterface):
 
         return False
 
-    def insert_one(self, collection_name, text, vector, metadata = None, record_id = None):
+    async def insert_one(self, collection_name: str, text: str, vector: list, metadata: dict = None, record_id: str = None):
 
-        if not self.is_collection_existed(collection_name=collection_name):
+        if not await self.is_collection_existed(collection_name=collection_name):
             self.logger.error(f"can not insert new record to non-existed collection: {collection_name}")
             return False
 
         try:      
-            _ = self.client.upload_record(
+            _ = await self.client.upload_record(
                 collection_name = collection_name,
                 records = [
                     models.Record(
@@ -81,7 +83,7 @@ class QdrantDB(VectorDBInterface):
 
         return True
     
-    def insert_many(self, collection_name: str, texts: list, 
+    async def insert_many(self, collection_name: str, texts: list, 
                           vectors: list, metadata: list = None, 
                           record_ids: list = None, batch_size: int = 50):
         
@@ -113,7 +115,7 @@ class QdrantDB(VectorDBInterface):
             ]
 
             try:
-                _ = self.client.upload_records(
+                _ = await self.client.upload_records(
                     collection_name=collection_name,
                     records=batch_records,
                 )
@@ -123,8 +125,8 @@ class QdrantDB(VectorDBInterface):
 
         return True
 
-    def search_by_vector(self, collection_name, vector, limit=5):
-        results = self.client.search(
+    async def search_by_vector(self, collection_name: str, vector: list, limit: int = 5):
+        results = await self.client.search(
             collection_name= collection_name,
             query_vector =vector,
             limit = limit)
