@@ -71,7 +71,7 @@ async def index_project(request : Request , project_id :int,push_request: PushRe
         idx += len(page_chunks)
 
 
-        is_inserted = nlp_controller.index_into_vector_db(
+        is_inserted = await nlp_controller.index_into_vector_db(
             project=project,
             chunks=page_chunks,
             do_reset=push_request.do_reset,
@@ -114,7 +114,7 @@ async def get_project_info(request : Request , project_id :str):
             template_parser = request.app.template_parser
         )
 
-    collection_info = nlp_controller.get_vector_db_collection_info(project=project)
+    collection_info = await nlp_controller.get_vector_db_collection_info(project=project)
 
     return JSONResponse(
             content ={
@@ -137,7 +137,7 @@ async def search_index(request : Request , search_request : SearchRequest ,  pro
                 template_parser = request.app.template_parser
             )
 
-    result = nlp_controller.search_vector_db_collection(
+    result = await nlp_controller.search_vector_db_collection(
         project=project,text= search_request.text,limit= search_request.limit
     )
 
@@ -170,7 +170,7 @@ async def search_index(request : Request , search_request : SearchRequest ,  pro
         template_parser = request.app.template_parser
     )
 
-    answer , full_prompt , chat_history = nlp_controller.answer_rag_question(
+    answer , full_prompt , chat_history = await nlp_controller.answer_rag_question(
         project=project,
         query=search_request.text,
         limit=search_request.limit
