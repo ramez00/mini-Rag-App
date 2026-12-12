@@ -6,9 +6,10 @@ from models import ResponseConstants
 from models.ProjectModel import ProjectModel 
 from models.ChunkModel import ChunkModel
 import logging
+from tqdm.auto import tqdm 
 
 
-logger = logging.getLogger("uvicorn.error")
+logger = logging.getLogger("uvicorn")
 
 nlp_router = APIRouter(
     prefix="/api/v1/nlp",
@@ -52,7 +53,10 @@ async def index_project(request : Request , project_id :int,push_request: PushRe
             do_reset=push_request.do_reset
         )
 
-    
+    total_chunks = await chunk_model.count_project_chunks(project_id=project.id)
+    logger.info(f"Total chunks to index for project {project_id}: {total_chunks}")
+    pbar = tqdm(total=total_chunks, desc=f"Indexing chunks for project {project_id}", position=0)
+
 
     while has_record:
         page_chunks = await chunk_model.get_project_chunks(project.id,page_no=page_no)
@@ -83,6 +87,9 @@ async def index_project(request : Request , project_id :int,push_request: PushRe
             )
 
         inserted_item_count += len(page_chunks)
+        pbar.update(len(page_chunks))
+
+    pbar.close()
 
     return JSONResponse(
         content ={

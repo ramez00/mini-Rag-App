@@ -58,3 +58,12 @@ class ChunkModel(BaseDataModel):
                   )
                   results = result.scalars().all()
             return results
+
+    async def count_project_chunks(self,project_id: ObjectId):
+            count = 0
+            async with self.db_client() as session:
+                  result = await session.execute(
+                        select(func.count(data_chunk.chunk_id)).where(data_chunk.chunk_project_id == int(project_id))
+                  )
+                  count = result.scalar()
+            return count
