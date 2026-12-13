@@ -47,7 +47,7 @@ async def index_project(request : Request , project_id :int,push_request: PushRe
 
     collection_name = nlp_controller.create_collection_name(project_id=project_id)
 
-    _ = await request.app.vectordb_client.create_collection(
+    _ = await request.app.vector_db_client.create_collection(
             collection_name=collection_name,
             embedding_size=request.app.embedding_client.embedding_size,
             do_reset=push_request.do_reset
@@ -67,14 +67,12 @@ async def index_project(request : Request , project_id :int,push_request: PushRe
             has_record = False
             break
 
-        chunks_ids = list(range(idx, idx + len(page_chunks)))
-        idx += len(page_chunks)
+        chunks_ids = [c.chunk_id for c in page_chunks]
 
 
         is_inserted = await nlp_controller.index_into_vector_db(
             project=project,
             chunks=page_chunks,
-            do_reset=push_request.do_reset,
             chunks_ids = chunks_ids
         )
 
