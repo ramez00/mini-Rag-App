@@ -17,7 +17,7 @@ class VectorDBProviderFactory():
                 db_client = qdrant_db_client,
                 default_vector_size = self.config.VECTOR_DB_DEFAULT_VECTOR_SIZE,
                 distance_method = self.config.VECTOR_DB_DISTANCE_METHOD,
-                index_threshold = self.config.VECTOR_DB_INDEX_THRESHOLD
+                index_threshold = self.config.VECTOR_DB_PGVECTOR_INDEX_THRESHOLD
             )
 
         if provider == VectorDBEnums.PGVECTOR.value:
@@ -25,5 +25,5 @@ class VectorDBProviderFactory():
                 db_client = self.db_client,
                 default_vector_size = self.config.VECTOR_DB_DEFAULT_VECTOR_SIZE,
                 distance_method = self.config.VECTOR_DB_DISTANCE_METHOD,
-                index_threshold = self.config.VECTOR_DB_INDEX_THRESHOLD
+                index_threshold = self.config.VECTOR_DB_PGVECTOR_INDEX_THRESHOLD
             )
