@@ -94,7 +94,7 @@ async def process_endpoint(request:Request, project_id: int, process_request: Pr
     )
 
     nlp_controller = NlpController(
-        vectordb_client=request.app.vectordb_client,
+        vectordb_client=request.app.vector_db_client,
         generation_client=request.app.generation_client,
         embedding_client=request.app.embedding_client,
         template_parser=request.app.template_parser
@@ -142,7 +142,7 @@ async def process_endpoint(request:Request, project_id: int, process_request: Pr
     
     if do_reset == 1:
         collection_name = nlp_controller.create_collection_name(project_id=project_id)
-        _ = await request.app.vectordb_client.delete_collection(collection_name=collection_name)
+        _ = await request.app.vector_db_client.delete_collection(collection_name=collection_name)
         _ = await chunk_model.delete_chunks_by_project_id(project_id = project_id)
 
     _ = await chunk_model.delete_chunks_by_project_id(project_id = project_id)    

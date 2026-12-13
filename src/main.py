@@ -46,7 +46,7 @@ async def startup_span():
     app.vector_db_client = vector_db_provider_factory.create(
         provider = settings.VECTOR_DB_BACKEND
     )
-    app.vector_db_client.connect()
+    await app.vector_db_client.connect()
 
     # Add Template Parser to App
     app.template_parser = TemplateParser(
