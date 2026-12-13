@@ -31,7 +31,7 @@ async def startup_span():
     )
 
     llm_provider_factory = LLMProviderFactory(settings)
-    vector_db_provider_factory = VectorDBProviderFactory(settings)
+    vector_db_provider_factory = VectorDBProviderFactory(config=settings,db_client=app.db_client)
 
     # Generation Client
     app.generation_client = llm_provider_factory.create(provider = settings.GENERATION_BACKEND)
