@@ -3,7 +3,6 @@ from .ProjectController import ProjectController
 import os
 from langchain_community.document_loaders import TextLoader
 from langchain_community.document_loaders import PyMuPDFLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 from typing import List
 from dataclasses import dataclass
 from models import ProcessingConstants
@@ -46,14 +45,6 @@ class ProcessController(BaseController):
 
     def process_file_content(self, file_content: list, file_id: str,
                              chunk_size: int = 100, chunk_overlap: int = 20):
-        
-        documents = self.get_file_content(file_id=file_id)
-
-        text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=chunk_size,
-            chunk_overlap=chunk_overlap,
-            length_function=len
-        )
 
         file_content_text = [
             doc.page_content
