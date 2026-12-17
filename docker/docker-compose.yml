@@ -1,17 +1,22 @@
 services:
-  mongodb:
-    image: mongo:7-jammy
-    container_name: mongodb
+  # FastAPI Application
+  fastapi:
+    build:
+      context: ..
+      dockerfile: docker/minirag/Dockerfile
+    container_name: fastapi
     ports:
-      - "27007:27017"
+      - "8000:8000"
     volumes:
-      - mongo-data:/data/db
-    environment:
-      - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
-      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
+      - fastapi_data:/app/assets
     networks:
       - z3abola
     restart: always
+    depends_on:
+      pgvector:
+        condition: service_healthy
+    env_file:
+      - ./env/.env.app
 
   # PostgreSQL (pgvector)
   pgvector:
@@ -95,11 +100,14 @@ services:
     depends_on:
       - pgvector
     networks:
-      - backend
+      - z3abola:
     restart: always
 
 networks:
   z3abola:
 volumes:
-  mongo-data:
-  pgvector_data:
+  fastapi_data:
+  pgvector:
+  qdrant_data:
+  prometheus_data:
+  grafana_data:
