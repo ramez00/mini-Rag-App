@@ -2,7 +2,10 @@ from .BaseController import BaseController
 from models.db_schemes import Project , data_chunk
 from stores.llm.LLMEnums import DocumentTypeEnum
 from typing import List
+import logging
 import json
+
+logger = logging.getLogger("uvicorn")
 
 class NlpController(BaseController):
 
@@ -35,8 +38,13 @@ class NlpController(BaseController):
 
         texts = [ c.chunk_text for c in chunks ]
         metadata = [ c.chunk_metadata for c in  chunks]
-        vectors = self.embedding_client.embed_text(text=texts,
-                                                    document_type=DocumentTypeEnum.DOCUMENT.value)
+
+        try:
+            vectors = self.embedding_client.embed_text(text=texts,
+                                                        document_type=DocumentTypeEnum.DOCUMENT.value)
+        except Exception as e:
+            logger.error(f"Embedding failed during indexing: {e}")
+            return False
 
          # Create collection if not exists
         _ =  await self.vectordb_client.create_collection(
@@ -61,7 +69,11 @@ class NlpController(BaseController):
         collection_name = self.create_collection_name(project.id)
         query_vector = None
 
-        vectors = self.embedding_client.embed_text(text=text,document_type = DocumentTypeEnum.QUERY.value)
+        try:
+            vectors = self.embedding_client.embed_text(text=text,document_type = DocumentTypeEnum.QUERY.value)
+        except Exception as e:
+            logger.error(f"Embedding failed during search: {e}")
+            return False
 
         if not vectors or len(vectors) == 0 or not vectors[0] or len(vectors[0]) == 0:
             return False
@@ -116,9 +128,13 @@ class NlpController(BaseController):
 
         full_prompt = "\n\n".join([ documents_prompt , footer_prompt])
 
-        answer = self.generation_client.generate_text(
-            prompt = full_prompt,
-            chat_history = chat_history
-        )
+        try:
+            answer = self.generation_client.generate_text(
+                prompt = full_prompt,
+                chat_history = chat_history
+            )
+        except Exception as e:
+            logger.error(f"Generation failed: {e}")
+            return None, None, None
 
         return answer , full_prompt , chat_history
