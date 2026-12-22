@@ -26,3 +26,13 @@ starlette-exporter==0.17.1
 
 # Health checks
 fastapi-health==0.4.0
+
+# Task Queue and background processing 
+celery==5.5.3
+redis==6.2.0
+# Messaging between broker and backend
+kombu==5.5.4
+# mutli processing
+billiard==4.2.1
+# related policy and call back 
+vine==5.1.0
