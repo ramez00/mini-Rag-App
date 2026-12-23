@@ -96,7 +96,7 @@ async def process_endpoint(request:Request, project_id: int, process_request: Pr
 
     return JSONResponse(
         content={
-            "signal": ResponseSignal.PROCESSING_SUCCESS.value,
+            "signal": ResponseConstants.FILE_PROCESSING_SUCCESS.value,
             "task_id": task.id
         }
     )
