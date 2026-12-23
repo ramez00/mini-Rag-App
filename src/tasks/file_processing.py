@@ -1,14 +1,14 @@
-from celery_app import celery_app, get_setup_utils
+from celery_app import celery_app , get_setup_utils
 from helpers.config import get_settings
 import asyncio
 from models.ProjectModel import ProjectModel
 from models.ChunkModel import ChunkModel
 from models.AssetModel import AssetModel
-from models.db_schemes import DataChunk
-from models import ResponseSignal
+from models.db_schemes import data_chunk
+from models import ResponseConstants
 from models.enums.AssetTypeEnum import AssetTypeEnum
 from controllers import ProcessController
-from controllers import NLPController
+from controllers import NlpController
 
 import logging
 logger = logging.getLogger(__name__)
@@ -50,7 +50,7 @@ async def _process_project_files(task_instance, project_id: int,
             project_id=project_id
         )
 
-        nlp_controller = NLPController(
+        nlp_controller = NlpController(
             vectordb_client=vectordb_client,
             generation_client=generation_client,
             embedding_client=embedding_client,
@@ -64,7 +64,7 @@ async def _process_project_files(task_instance, project_id: int,
         project_files_ids = {}
         if file_id:
             asset_record = await asset_model.get_asset_record(
-                asset_project_id=project.project_id,
+                asset_project_id=project_id,
                 asset_name=file_id
             )
 
@@ -72,7 +72,7 @@ async def _process_project_files(task_instance, project_id: int,
                 task_instance.update_state(
                     state="FAILURE",
                     meta={
-                        "signal": ResponseSignal.FILE_ID_ERROR.value,
+                        "signal": ResponseConstants.FILE_ID_ERROR.value,
                     }
                 )
 
@@ -86,7 +86,7 @@ async def _process_project_files(task_instance, project_id: int,
             
 
             project_files = await asset_model.get_all_project_assets(
-                asset_project_id=project.project_id,
+                asset_project_id=project_id,
                 asset_type=AssetTypeEnum.FILE.value,
             )
 
@@ -100,11 +100,11 @@ async def _process_project_files(task_instance, project_id: int,
             task_instance.update_state(
                 state="FAILURE",
                 meta={
-                    "signal": ResponseSignal.NO_FILES_ERROR.value,
+                    "signal": ResponseConstants.NO_FILES_ERROR.value,
                 }
             )
 
-            raise Exception(f"No files found for project_id: {project.project_id}")
+            raise Exception(f"No files found for project_id: {project_id}")
         
         process_controller = ProcessController(project_id=project_id)
 
@@ -117,12 +117,12 @@ async def _process_project_files(task_instance, project_id: int,
 
         if do_reset == 1:
             # delete associated vectors collection
-            collection_name = nlp_controller.create_collection_name(project_id=project.project_id)
+            collection_name = nlp_controller.create_collection_name(project_id=project_id)
             _ = await vectordb_client.delete_collection(collection_name=collection_name)
 
             # delete associated chunks
             _ = await chunk_model.delete_chunks_by_project_id(
-                project_id=project.project_id
+                project_id=project_id
             )
 
         for asset_id, file_id in project_files_ids.items():
@@ -137,7 +137,7 @@ async def _process_project_files(task_instance, project_id: int,
                 file_content=file_content,
                 file_id=file_id,
                 chunk_size=chunk_size,
-                overlap_size=overlap_size
+                chunk_overlap=overlap_size
             )
 
             if file_chunks is None or len(file_chunks) == 0:
@@ -146,11 +146,11 @@ async def _process_project_files(task_instance, project_id: int,
                 pass
 
             file_chunks_records = [
-                DataChunk(
+                data_chunk(
                     chunk_text=chunk.page_content,
                     chunk_metadata=chunk.metadata,
                     chunk_order=i+1,
-                    chunk_project_id=project.project_id,
+                    chunk_project_id=project_id,
                     chunk_asset_id=asset_id
                 )
                 for i, chunk in enumerate(file_chunks)
@@ -162,14 +162,14 @@ async def _process_project_files(task_instance, project_id: int,
         task_instance.update_state(
             state="SUCCESS",
             meta={
-                "signal": ResponseSignal.NO_FILES_ERROR.value,
+                "signal": ResponseConstants.NO_FILES_ERROR.value,
             }
         )
 
         logger.warning(f"inserted_chunks: {no_records}")
 
         return {
-                    "signal": ResponseSignal.PROCESSING_SUCCESS.value,
+                    "signal": ResponseConstants.FILE_PROCESSING_SUCCESS.value,
                     "inserted_chunks": no_records,
                     "processed_files": no_files
                 }
