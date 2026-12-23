@@ -7,7 +7,10 @@ settings = get_settings()
 celery_app = Celery(
     "minirag",
     broker=settings.CELERY_BROKER_URL,
-    backend=settings.CELERY_RESULT_BACKEND
+    backend=settings.CELERY_RESULT_BACKEND,
+    include=[
+         "tasks.file_processing",
+    ]
 )
 
 # Configure Celery with essential settings
@@ -36,6 +39,10 @@ celery_app.conf.update(
     broker_connection_retry=True,
     broker_connection_max_retries=10,
     worker_cancel_long_running_tasks_on_connection_loss=True,
+
+     task_routes={
+         "tasks.file_processing.process_project_files": {"queue": "file_processing"},
+    }
 )
 
 celery_app.conf.task_default_queue = "default"
