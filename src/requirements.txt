@@ -36,3 +36,5 @@ kombu==5.5.4
 billiard==4.2.1
 # related policy and call back 
 vine==5.1.0
+flower==2.0.1
+
