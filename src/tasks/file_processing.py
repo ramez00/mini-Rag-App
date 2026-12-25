@@ -169,10 +169,10 @@ async def _process_project_files(task_instance, project_id: int,
         logger.warning(f"inserted_chunks: {no_records}")
 
         return {
-                    "signal": ResponseConstants.FILE_PROCESSING_SUCCESS.value,
-                    "inserted_chunks": no_records,
-                    "processed_files": no_files
-                }
+                "signal": ResponseConstants.FILE_PROCESSING_SUCCESS.value,
+                "inserted_chunks": no_records,
+                "processed_files": no_files
+        }
     
     except Exception as e:
         logger.error(f"Task failed: {str(e)}")
