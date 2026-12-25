@@ -1,6 +1,5 @@
 from celery import Celery
 from helpers.config import get_settings
-
 from stores.llm.LLMProviderFactory import LLMProviderFactory
 from stores.vectorDb.VectorDBProviderFactory import VectorDBProviderFactory
 from stores.llm.templates.template_parser import TemplateParser
@@ -53,6 +52,7 @@ celery_app = Celery(
     backend=settings.CELERY_RESULT_BACKEND,
     include=[
          "tasks.file_processing",
+         "tasks.data_indexing"
     ]
 )
 
@@ -85,6 +85,7 @@ celery_app.conf.update(
 
      task_routes={
          "tasks.file_processing.process_project_files": {"queue": "file_processing"},
+         "tasks.data_indexing.index_data_content":{"queue":"data_indexing"}
     }
 )
 
