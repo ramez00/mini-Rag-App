@@ -7,6 +7,7 @@ from models.ProjectModel import ProjectModel
 from models.ChunkModel import ChunkModel
 import logging
 from tqdm.auto import tqdm 
+from tasks.data_indexing import index_data_content
 
 
 logger = logging.getLogger("uvicorn")
@@ -19,82 +20,14 @@ nlp_router = APIRouter(
 @nlp_router.post("/index/push/{project_id}")
 async def index_project(request : Request , project_id :int,push_request: PushRequest):
 
-    project_model = await ProjectModel.create_instance(db_client=request.app.db_client)
+   task = index_data_content.delay(project_id=project_id,do_reset=push_request.do_reset)
 
-    chunk_model = await ChunkModel.create_instance(db_client=request.app.db_client)
-    
-    project = await project_model.get_project_or_create_one(project_id=project_id)
-
-    if not project:
-        return JSONResponse(
-            status_code = ResponseConstants.BAD_REQUEST.value,
-            content={
-                       "message": ResponseConstants.PROJECT_NOT_FOUND_ERROR.value
-                    }
-        )
-
-    nlp_controller = NlpController(
-        vectordb_client = request.app.vector_db_client,
-        generation_client = request.app.generation_client,
-        embedding_client = request.app.embedding_client,
-        template_parser=request.app.template_parser
-    )
-
-    has_record = True
-    page_no = 1
-    inserted_item_count = 0
-    idx = 0
-
-    collection_name = nlp_controller.create_collection_name(project_id=project_id)
-
-    _ = await request.app.vector_db_client.create_collection(
-            collection_name=collection_name,
-            embedding_size=request.app.embedding_client.embedding_size,
-            do_reset=push_request.do_reset
-        )
-
-    total_chunks = await chunk_model.count_project_chunks(project_id=project.id)
-    logger.info(f"Total chunks to index for project {project_id}: {total_chunks}")
-    pbar = tqdm(total=total_chunks, desc=f"Indexing chunks for project {project_id}", position=0)
-
-
-    while has_record:
-        page_chunks = await chunk_model.get_project_chunks(project.id,page_no=page_no)
-        if len(page_chunks):
-            page_no += 1
-
-        if not page_chunks or len(page_chunks) == 0:
-            has_record = False
-            break
-
-        chunks_ids = [c.chunk_id for c in page_chunks]
-
-
-        is_inserted = await nlp_controller.index_into_vector_db(
-            project=project,
-            chunks=page_chunks,
-            chunks_ids = chunks_ids
-        )
-
-        if not is_inserted:
-            return JSONResponse(
-                status_code = ResponseConstants.BAD_REQUEST.value,
-                content={
-                        "message": ResponseConstants.PROJECT_NOT_FOUND_ERROR.value
-                        }
-            )
-
-        inserted_item_count += len(page_chunks)
-        pbar.update(len(page_chunks))
-
-    pbar.close()
-
-    return JSONResponse(
-        content ={
-            "message": ResponseConstants.INSERT_INTO_DATABASE_SUCCESS.value,
-            "inserted_item" : inserted_item_count
-        }
-    )
+   return JSONResponse(
+       content = {
+           "signal":ResponseConstants.DATA_PUSH_TASK_READY.value,
+           "taskId":task.id
+       }
+   )
 
 @nlp_router.get("/index/info/{project_id}")
 async def get_project_info(request : Request , project_id :str):
