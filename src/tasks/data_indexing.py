@@ -43,12 +43,6 @@ async def _index_data_content(task_instance, project_id:int, do_reset:int):
             if not project:
                   
                 logger.warning(f"No files found for project_id: {project_id}")
-                task_instance.update_state(
-                  state="FAILURE",
-                  meta={
-                        "signal": ResponseConstants.PROJECT_NOT_FOUND_ERROR.value,
-                    }
-                )
                 raise Exception(f"No files found for project_id: {project_id}")
                   
             nlp_controller = NlpController(
@@ -98,12 +92,6 @@ async def _index_data_content(task_instance, project_id:int, do_reset:int):
         
                 if not is_inserted:
                     logger.warning(f"No files found for project_id: {project_id}")
-                    task_instance.update_state(
-                    state="FAILURE",
-                    meta={
-                            "signal": ResponseConstants.PROJECT_NOT_FOUND_ERROR.value,
-                        }
-                    )
                     raise Exception(f"No files found for project_id: {project_id}")
         
                 inserted_item_count += len(page_chunks)
