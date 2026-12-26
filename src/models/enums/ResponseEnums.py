@@ -24,4 +24,5 @@ class ResponseConstants(Enum):
     RAG_ANSWER_ERROR = "rag_answer_error"
     RAG_ANSWER_SUCCESS = "rag_answer_success" 
     DATA_PUSH_TASK_READY = "data_push_task_ready"
+    PROCESS_AND_PUSH_WORKFLOW_READY = "process_and_push_workFlow_start"
 
