@@ -21,6 +21,8 @@ logger = logging.getLogger(__name__)
 def process_project_files(self, project_id: int, 
                           file_id: int, chunk_size: int,
                           overlap_size: int, do_reset: int):
+   # first line inside process_project_files
+   logger.warning("First Task Starting Now ....")
 
    return asyncio.run(
         _process_project_files(self, project_id, file_id, chunk_size,
