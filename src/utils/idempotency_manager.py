@@ -1,7 +1,7 @@
 import hashlib
 import json
-from datetime import datetime
-from src.models.db_schemes.miniragDb.postgresSchemes.celery_task_execution import CeleryTaskExecution
+from datetime import datetime, timezone
+from models.db_schemes.miniragDb.postgresSchemes.celery_task_execution import CeleryTaskExecution
 from sqlalchemy import select
 
 class IdempotencyManager:
@@ -96,7 +96,7 @@ class IdempotencyManager:
         # Check if task is stuck (running longer than time limit + 60 seconds)
         if existing_task.status in ['PENDING', 'STARTED', 'RETRY']:
             if existing_task.started_at:
-                time_elapsed = (datetime.utcnow() - existing_task.started_at).total_seconds()
+                time_elapsed = (datetime.now(timezone.utc) - existing_task.started_at).total_seconds()
                 time_gap = 60  # 60 seconds grace period
                 if time_elapsed > (task_time_limit + time_gap):
                     return True, existing_task  # Task is stuck, allow re-execution
